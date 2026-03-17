@@ -129,8 +129,39 @@ const ProgressIndicator = ({ currentStep }: { currentStep: number }) => (
   </View>
 );
 
+// Installment Graphic Component (Pie charts)
+const InstallmentGraphic = ({ amount }: { amount: number }) => {
+  const dates = getInstallmentDates();
+  
+  return (
+    <View style={styles.installmentGraphic}>
+      <View style={styles.installmentItem}>
+        <View style={[styles.installmentIcon, { backgroundColor: '#E8F5E9' }]}>
+          <View style={styles.pieChart1} />
+        </View>
+        <Text style={styles.installmentAmount}>{formatCurrency(amount)}</Text>
+        <Text style={styles.installmentDate}>{dates[0]}</Text>
+      </View>
+      <View style={styles.installmentItem}>
+        <View style={[styles.installmentIcon, { backgroundColor: '#E8F5E9' }]}>
+          <View style={styles.pieChart2} />
+        </View>
+        <Text style={styles.installmentAmount}>{formatCurrency(amount)}</Text>
+        <Text style={styles.installmentDate}>{dates[1]}</Text>
+      </View>
+      <View style={styles.installmentItem}>
+        <View style={[styles.installmentIcon, { backgroundColor: '#E8F5E9' }]}>
+          <Ionicons name="checkmark-circle" size={24} color={COLORS.success} />
+        </View>
+        <Text style={styles.installmentAmount}>{formatCurrency(amount)}</Text>
+        <Text style={styles.installmentDate}>{dates[2]}</Text>
+      </View>
+    </View>
+  );
+};
+
 // Screen 1: Checkout Payment Selection
-const Screen1 = ({ onSelectPayIn3 }: { onSelectPayIn3: () => void }) => {
+const Screen1 = ({ onSelectPayIn3, onBack }: { onSelectPayIn3: () => void; onBack?: () => void }) => {
   const installmentAmount = Math.ceil(ORDER.amount / 3);
 
   return (
@@ -138,6 +169,9 @@ const Screen1 = ({ onSelectPayIn3 }: { onSelectPayIn3: () => void }) => {
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
+          <TouchableOpacity onPress={onBack} style={styles.backButton}>
+            <Ionicons name="arrow-back" size={24} color={COLORS.text} />
+          </TouchableOpacity>
           <View style={styles.merchantIcon}>
             <FontAwesome5 name="store" size={20} color={COLORS.text} />
           </View>
@@ -224,7 +258,7 @@ const Screen1 = ({ onSelectPayIn3 }: { onSelectPayIn3: () => void }) => {
   );
 };
 
-// Screen 2: Mobile Number Entry
+// Screen 2: Mobile Number Entry (Simplified)
 const Screen2 = ({
   onBack,
   onCheckEligibility,
@@ -239,7 +273,6 @@ const Screen2 = ({
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const installmentAmount = Math.ceil(ORDER.amount / 3);
-  const dates = getInstallmentDates();
 
   const handleSubmit = () => {
     if (phone.length === 10) {
@@ -254,7 +287,7 @@ const Screen2 = ({
   return (
     <View style={styles.screenContainer}>
       <View style={styles.sheetHeader}>
-        <TouchableOpacity onPress={onBack}>
+        <TouchableOpacity onPress={onBack} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={COLORS.text} />
         </TouchableOpacity>
         <Text style={styles.sheetTitle}>Pay in 3 Easy Installments</Text>
@@ -264,45 +297,17 @@ const Screen2 = ({
       <ProgressIndicator currentStep={2} />
 
       <ScrollView style={styles.sheetContent} showsVerticalScrollIndicator={false}>
-        {/* Pay in 3 Preview Card */}
-        <View style={styles.previewCard}>
-          <View style={styles.previewHeader}>
-            <View style={styles.previewTitleRow}>
-              <View style={styles.radioSelected}>
-                <View style={styles.radioInner} />
-              </View>
-              <Text style={styles.previewTitle}>Pay in 3</Text>
-            </View>
+        {/* Pay in 3 Info Header */}
+        <View style={styles.payIn3InfoCard}>
+          <View style={styles.payIn3InfoHeader}>
+            <Text style={styles.payIn3InfoTitle}>Pay in 3</Text>
             <View style={styles.interestBadge}>
               <Text style={styles.interestBadgeText}>0% INTEREST</Text>
             </View>
           </View>
-          <Text style={styles.previewSubtitle}>Split into 3 equal parts</Text>
-
-          {/* Installment Preview */}
-          <View style={styles.installmentPreview}>
-            <View style={styles.installmentItem}>
-              <View style={[styles.installmentIcon, { backgroundColor: '#E8F5E9' }]}>
-                <View style={styles.pieChart1} />
-              </View>
-              <Text style={styles.installmentAmount}>{formatCurrency(installmentAmount)}</Text>
-              <Text style={styles.installmentDate}>{dates[0]}</Text>
-            </View>
-            <View style={styles.installmentItem}>
-              <View style={[styles.installmentIcon, { backgroundColor: '#E8F5E9' }]}>
-                <View style={styles.pieChart2} />
-              </View>
-              <Text style={styles.installmentAmount}>{formatCurrency(installmentAmount)}</Text>
-              <Text style={styles.installmentDate}>{dates[1]}</Text>
-            </View>
-            <View style={styles.installmentItem}>
-              <View style={[styles.installmentIcon, { backgroundColor: '#E8F5E9' }]}>
-                <Ionicons name="checkmark-circle" size={24} color={COLORS.success} />
-              </View>
-              <Text style={styles.installmentAmount}>{formatCurrency(installmentAmount)}</Text>
-              <Text style={styles.installmentDate}>{dates[2]}</Text>
-            </View>
-          </View>
+          <Text style={styles.payIn3InfoText}>
+            Split your payment of {formatCurrency(ORDER.amount)} into 3 easy installments of {formatCurrency(installmentAmount)} each. No credit card required!
+          </Text>
         </View>
 
         {/* Mobile Input */}
@@ -319,6 +324,45 @@ const Screen2 = ({
               keyboardType="number-pad"
               maxLength={10}
             />
+          </View>
+          <Text style={styles.inputHint}>We'll verify your eligibility with partner banks</Text>
+        </View>
+
+        {/* Partner Banks Section */}
+        <View style={styles.partnerBanksSection}>
+          <Text style={styles.partnerBanksTitle}>Available Partner Banks</Text>
+          <Text style={styles.partnerBanksSubtitle}>
+            Check your eligibility with our trusted banking partners. Instant approval with zero documentation.
+          </Text>
+          
+          <View style={styles.bankLogosContainer}>
+            <View style={styles.bankLogoCard}>
+              <Image source={{ uri: BANKS.hdfc.logo }} style={styles.partnerBankLogo} />
+              <Text style={styles.bankLogoName}>{BANKS.hdfc.name}</Text>
+              <Text style={styles.bankLogoLimit}>Limit up to {formatCurrency(BANKS.hdfc.limit)}</Text>
+              <Text style={styles.bankLogoFee}>Processing: {formatCurrency(BANKS.hdfc.processingFee)}</Text>
+            </View>
+            <View style={styles.bankLogoCard}>
+              <Image source={{ uri: BANKS.icici.logo }} style={styles.partnerBankLogo} />
+              <Text style={styles.bankLogoName}>{BANKS.icici.name}</Text>
+              <Text style={styles.bankLogoLimit}>Limit up to {formatCurrency(BANKS.icici.limit)}</Text>
+              <Text style={styles.bankLogoFee}>Processing: {formatCurrency(BANKS.icici.processingFee)}</Text>
+            </View>
+          </View>
+
+          <View style={styles.benefitsContainer}>
+            <View style={styles.benefitItem}>
+              <Ionicons name="checkmark-circle" size={18} color={COLORS.success} />
+              <Text style={styles.benefitText}>No credit card needed</Text>
+            </View>
+            <View style={styles.benefitItem}>
+              <Ionicons name="checkmark-circle" size={18} color={COLORS.success} />
+              <Text style={styles.benefitText}>Instant approval</Text>
+            </View>
+            <View style={styles.benefitItem}>
+              <Ionicons name="checkmark-circle" size={18} color={COLORS.success} />
+              <Text style={styles.benefitText}>Auto-debit from bank account</Text>
+            </View>
           </View>
         </View>
 
@@ -397,7 +441,7 @@ const Screen3 = ({
     return (
       <View style={styles.screenContainer}>
         <View style={styles.sheetHeader}>
-          <TouchableOpacity onPress={onBack}>
+          <TouchableOpacity onPress={onBack} style={styles.backButton}>
             <Ionicons name="arrow-back" size={24} color={COLORS.text} />
           </TouchableOpacity>
           <Text style={styles.sheetTitle}>Eligibility Check</Text>
@@ -423,7 +467,7 @@ const Screen3 = ({
   return (
     <View style={styles.screenContainer}>
       <View style={styles.sheetHeader}>
-        <TouchableOpacity onPress={onBack}>
+        <TouchableOpacity onPress={onBack} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={COLORS.text} />
         </TouchableOpacity>
         <Text style={styles.sheetTitle}>OTP Verification</Text>
@@ -472,7 +516,7 @@ const Screen3 = ({
   );
 };
 
-// Screen 4: Bank Selection
+// Screen 4: Bank Selection with Graphic Tables
 const Screen4 = ({
   onBack,
   onConfirm,
@@ -498,10 +542,95 @@ const Screen4 = ({
     }
   };
 
+  const renderBankCard = (bankData: typeof BANKS.hdfc, isExpanded: boolean) => (
+    <TouchableOpacity
+      style={[
+        styles.bankCard,
+        selectedBank === bankData.id && styles.bankCardSelected,
+      ]}
+      onPress={() => toggleBank(bankData.id)}
+    >
+      <View style={styles.bankCardHeader}>
+        <View style={styles.bankLogoContainer}>
+          <Image source={{ uri: bankData.logo }} style={styles.bankLogo} />
+        </View>
+        <View style={styles.bankInfo}>
+          <Text style={styles.bankName}>{bankData.name}</Text>
+          <Text style={styles.bankLimit}>
+            Approved limit: {formatCurrency(bankData.limit)}
+          </Text>
+        </View>
+        <Ionicons
+          name={isExpanded ? 'chevron-up' : 'chevron-down'}
+          size={24}
+          color={COLORS.textSecondary}
+        />
+      </View>
+
+      {isExpanded && (
+        <View style={styles.bankExpanded}>
+          {/* Graphic Installment Preview */}
+          <InstallmentGraphic amount={installmentAmount} />
+
+          {/* Installment Table */}
+          <View style={styles.installmentTable}>
+            <View style={styles.tableHeader}>
+              <Text style={styles.tableHeaderText}>Installment</Text>
+              <Text style={styles.tableHeaderText}>Date</Text>
+              <Text style={styles.tableHeaderText}>Amount</Text>
+              <Text style={styles.tableHeaderText}>Status</Text>
+            </View>
+            <View style={styles.tableRow}>
+              <Text style={styles.tableCell}>1st</Text>
+              <Text style={styles.tableCell}>{dates[0]}</Text>
+              <Text style={styles.tableCellAmount}>{formatCurrency(installmentAmount)}</Text>
+              <View style={styles.statusBadgeGreen}>
+                <Text style={styles.statusBadgeTextGreen}>Pay Now</Text>
+              </View>
+            </View>
+            <View style={styles.tableRow}>
+              <Text style={styles.tableCell}>2nd</Text>
+              <Text style={styles.tableCell}>{dates[1]}</Text>
+              <Text style={styles.tableCellAmount}>{formatCurrency(installmentAmount)}</Text>
+              <View style={styles.statusBadgeGray}>
+                <Text style={styles.statusBadgeTextGray}>Auto-debit</Text>
+              </View>
+            </View>
+            <View style={styles.tableRow}>
+              <Text style={styles.tableCell}>3rd</Text>
+              <Text style={styles.tableCell}>{dates[2]}</Text>
+              <Text style={styles.tableCellAmount}>{formatCurrency(installmentAmount)}</Text>
+              <View style={styles.statusBadgeGray}>
+                <Text style={styles.statusBadgeTextGray}>Auto-debit</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Processing Fee */}
+          <View style={styles.processingFeeBar}>
+            <Text style={styles.processingFeeText}>
+              {formatCurrency(bankData.processingFee)} processing fee
+            </Text>
+          </View>
+
+          <View style={styles.totalRow}>
+            <Text style={styles.totalLabel}>Total</Text>
+            <View style={styles.totalRight}>
+              <Text style={styles.totalAmount}>{formatCurrency(ORDER.amount)}</Text>
+              <View style={styles.interestBadgeSmall}>
+                <Text style={styles.interestBadgeTextSmall}>0% interest</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+
   return (
     <View style={styles.screenContainer}>
       <View style={styles.sheetHeader}>
-        <TouchableOpacity onPress={onBack}>
+        <TouchableOpacity onPress={onBack} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={COLORS.text} />
         </TouchableOpacity>
         <Text style={styles.sheetTitle}>Choose your Pay in 3 bank</Text>
@@ -511,167 +640,8 @@ const Screen4 = ({
       <ProgressIndicator currentStep={4} />
 
       <ScrollView style={styles.bankContainer} showsVerticalScrollIndicator={false}>
-        {/* HDFC Bank Card */}
-        <TouchableOpacity
-          style={[
-            styles.bankCard,
-            selectedBank === 'hdfc' && styles.bankCardSelected,
-          ]}
-          onPress={() => toggleBank('hdfc')}
-        >
-          <View style={styles.bankCardHeader}>
-            <View style={styles.bankLogoContainer}>
-              <Image source={{ uri: BANKS.hdfc.logo }} style={styles.bankLogo} />
-            </View>
-            <View style={styles.bankInfo}>
-              <Text style={styles.bankName}>{BANKS.hdfc.name}</Text>
-              <Text style={styles.bankLimit}>
-                Approved limit: {formatCurrency(BANKS.hdfc.limit)}
-              </Text>
-            </View>
-            <Ionicons
-              name={expandedBank === 'hdfc' ? 'chevron-up' : 'chevron-down'}
-              size={24}
-              color={COLORS.textSecondary}
-            />
-          </View>
-
-          {expandedBank === 'hdfc' && (
-            <View style={styles.bankExpanded}>
-              {/* Installment Table */}
-              <View style={styles.installmentTable}>
-                <View style={styles.tableHeader}>
-                  <Text style={styles.tableHeaderText}>Installment</Text>
-                  <Text style={styles.tableHeaderText}>Date</Text>
-                  <Text style={styles.tableHeaderText}>Amount</Text>
-                  <Text style={styles.tableHeaderText}>Status</Text>
-                </View>
-                <View style={styles.tableRow}>
-                  <Text style={styles.tableCell}>1st</Text>
-                  <Text style={styles.tableCell}>{dates[0]}</Text>
-                  <Text style={styles.tableCellAmount}>{formatCurrency(installmentAmount)}</Text>
-                  <View style={styles.statusBadgeGreen}>
-                    <Text style={styles.statusBadgeTextGreen}>Pay Now</Text>
-                  </View>
-                </View>
-                <View style={styles.tableRow}>
-                  <Text style={styles.tableCell}>2nd</Text>
-                  <Text style={styles.tableCell}>{dates[1]}</Text>
-                  <Text style={styles.tableCellAmount}>{formatCurrency(installmentAmount)}</Text>
-                  <View style={styles.statusBadgeGray}>
-                    <Text style={styles.statusBadgeTextGray}>Auto-debit</Text>
-                  </View>
-                </View>
-                <View style={styles.tableRow}>
-                  <Text style={styles.tableCell}>3rd</Text>
-                  <Text style={styles.tableCell}>{dates[2]}</Text>
-                  <Text style={styles.tableCellAmount}>{formatCurrency(installmentAmount)}</Text>
-                  <View style={styles.statusBadgeGray}>
-                    <Text style={styles.statusBadgeTextGray}>Auto-debit</Text>
-                  </View>
-                </View>
-              </View>
-
-              {/* Processing Fee */}
-              <View style={styles.processingFeeBar}>
-                <Text style={styles.processingFeeText}>
-                  {formatCurrency(BANKS.hdfc.processingFee)} processing fee
-                </Text>
-              </View>
-
-              <View style={styles.totalRow}>
-                <Text style={styles.totalLabel}>Total</Text>
-                <View style={styles.totalRight}>
-                  <Text style={styles.totalAmount}>{formatCurrency(ORDER.amount)}</Text>
-                  <View style={styles.interestBadgeSmall}>
-                    <Text style={styles.interestBadgeTextSmall}>0% interest</Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-          )}
-        </TouchableOpacity>
-
-        {/* ICICI Bank Card */}
-        <TouchableOpacity
-          style={[
-            styles.bankCard,
-            selectedBank === 'icici' && styles.bankCardSelected,
-          ]}
-          onPress={() => toggleBank('icici')}
-        >
-          <View style={styles.bankCardHeader}>
-            <View style={styles.bankLogoContainer}>
-              <Image source={{ uri: BANKS.icici.logo }} style={styles.bankLogo} />
-            </View>
-            <View style={styles.bankInfo}>
-              <Text style={styles.bankName}>{BANKS.icici.name}</Text>
-              <Text style={styles.bankLimit}>
-                Approved limit: {formatCurrency(BANKS.icici.limit)}
-              </Text>
-            </View>
-            <Ionicons
-              name={expandedBank === 'icici' ? 'chevron-up' : 'chevron-down'}
-              size={24}
-              color={COLORS.textSecondary}
-            />
-          </View>
-
-          {expandedBank === 'icici' && (
-            <View style={styles.bankExpanded}>
-              {/* Installment Table */}
-              <View style={styles.installmentTable}>
-                <View style={styles.tableHeader}>
-                  <Text style={styles.tableHeaderText}>Installment</Text>
-                  <Text style={styles.tableHeaderText}>Date</Text>
-                  <Text style={styles.tableHeaderText}>Amount</Text>
-                  <Text style={styles.tableHeaderText}>Status</Text>
-                </View>
-                <View style={styles.tableRow}>
-                  <Text style={styles.tableCell}>1st</Text>
-                  <Text style={styles.tableCell}>{dates[0]}</Text>
-                  <Text style={styles.tableCellAmount}>{formatCurrency(installmentAmount)}</Text>
-                  <View style={styles.statusBadgeGreen}>
-                    <Text style={styles.statusBadgeTextGreen}>Pay Now</Text>
-                  </View>
-                </View>
-                <View style={styles.tableRow}>
-                  <Text style={styles.tableCell}>2nd</Text>
-                  <Text style={styles.tableCell}>{dates[1]}</Text>
-                  <Text style={styles.tableCellAmount}>{formatCurrency(installmentAmount)}</Text>
-                  <View style={styles.statusBadgeGray}>
-                    <Text style={styles.statusBadgeTextGray}>Auto-debit</Text>
-                  </View>
-                </View>
-                <View style={styles.tableRow}>
-                  <Text style={styles.tableCell}>3rd</Text>
-                  <Text style={styles.tableCell}>{dates[2]}</Text>
-                  <Text style={styles.tableCellAmount}>{formatCurrency(installmentAmount)}</Text>
-                  <View style={styles.statusBadgeGray}>
-                    <Text style={styles.statusBadgeTextGray}>Auto-debit</Text>
-                  </View>
-                </View>
-              </View>
-
-              {/* Processing Fee */}
-              <View style={styles.processingFeeBar}>
-                <Text style={styles.processingFeeText}>
-                  {formatCurrency(BANKS.icici.processingFee)} processing fee
-                </Text>
-              </View>
-
-              <View style={styles.totalRow}>
-                <Text style={styles.totalLabel}>Total</Text>
-                <View style={styles.totalRight}>
-                  <Text style={styles.totalAmount}>{formatCurrency(ORDER.amount)}</Text>
-                  <View style={styles.interestBadgeSmall}>
-                    <Text style={styles.interestBadgeTextSmall}>0% interest</Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-          )}
-        </TouchableOpacity>
+        {renderBankCard(BANKS.hdfc, expandedBank === 'hdfc')}
+        {renderBankCard(BANKS.icici, expandedBank === 'icici')}
       </ScrollView>
 
       <TouchableOpacity style={styles.ctaButton} onPress={onConfirm}>
@@ -723,7 +693,7 @@ const Screen5 = ({
   return (
     <View style={styles.screenContainer}>
       <View style={styles.sheetHeader}>
-        <TouchableOpacity onPress={onBack}>
+        <TouchableOpacity onPress={onBack} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={COLORS.text} />
         </TouchableOpacity>
         <Text style={styles.sheetTitle}>Pay via UPI</Text>
@@ -785,7 +755,7 @@ const Screen5 = ({
 };
 
 // Screen 6: Order Confirmation
-const Screen6 = ({ selectedBank }: { selectedBank: string }) => {
+const Screen6 = ({ selectedBank, onBack }: { selectedBank: string; onBack: () => void }) => {
   const [countdown, setCountdown] = useState(30);
   const scaleAnim = useRef(new Animated.Value(0)).current;
   const installmentAmount = Math.ceil(ORDER.amount / 3);
@@ -812,6 +782,14 @@ const Screen6 = ({ selectedBank }: { selectedBank: string }) => {
 
   return (
     <View style={styles.screenContainer}>
+      <View style={styles.sheetHeader}>
+        <TouchableOpacity onPress={onBack} style={styles.backButton}>
+          <Ionicons name="arrow-back" size={24} color={COLORS.text} />
+        </TouchableOpacity>
+        <Text style={styles.sheetTitle}>Order Confirmed</Text>
+        <View style={{ width: 24 }} />
+      </View>
+
       <ProgressIndicator currentStep={6} />
 
       <ScrollView style={styles.successContainer} showsVerticalScrollIndicator={false}>
@@ -912,10 +890,16 @@ export default function PayUPayIn3() {
     setCurrentScreen(3);
   };
 
+  const handleBack = () => {
+    if (currentScreen > 1) {
+      setCurrentScreen(currentScreen - 1);
+    }
+  };
+
   const renderScreen = () => {
     switch (currentScreen) {
       case 1:
-        return <Screen1 onSelectPayIn3={() => setCurrentScreen(2)} />;
+        return <Screen1 onSelectPayIn3={() => setCurrentScreen(2)} onBack={handleBack} />;
       case 2:
         return (
           <Screen2
@@ -952,9 +936,9 @@ export default function PayUPayIn3() {
           />
         );
       case 6:
-        return <Screen6 selectedBank={selectedBank} />;
+        return <Screen6 selectedBank={selectedBank} onBack={() => setCurrentScreen(5)} />;
       default:
-        return <Screen1 onSelectPayIn3={() => setCurrentScreen(2)} />;
+        return <Screen1 onSelectPayIn3={() => setCurrentScreen(2)} onBack={handleBack} />;
     }
   };
 
@@ -991,6 +975,9 @@ const styles = StyleSheet.create({
   screenContainer: {
     flex: 1,
     backgroundColor: COLORS.white,
+  },
+  backButton: {
+    padding: 4,
   },
 
   // Progress Indicator
@@ -1245,42 +1232,107 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
 
-  // Preview Card
-  previewCard: {
-    backgroundColor: COLORS.white,
+  // Pay in 3 Info Card (Screen 2)
+  payIn3InfoCard: {
+    backgroundColor: COLORS.lightGreen,
     borderRadius: 12,
-    borderWidth: 2,
-    borderColor: COLORS.pink,
     padding: 16,
     marginTop: 20,
   },
-  previewHeader: {
+  payIn3InfoHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 4,
+    marginBottom: 8,
   },
-  previewTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  previewTitle: {
-    fontSize: 18,
+  payIn3InfoTitle: {
+    fontSize: 20,
     fontWeight: '700',
     color: COLORS.text,
   },
-  previewSubtitle: {
+  payIn3InfoText: {
     fontSize: 14,
     color: COLORS.textSecondary,
-    marginLeft: 32,
+    lineHeight: 22,
+  },
+
+  // Partner Banks Section
+  partnerBanksSection: {
+    marginTop: 24,
+  },
+  partnerBanksTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 4,
+  },
+  partnerBanksSubtitle: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    lineHeight: 20,
     marginBottom: 16,
   },
-  installmentPreview: {
+  bankLogosContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  bankLogoCard: {
+    flex: 1,
+    backgroundColor: COLORS.white,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 16,
+    alignItems: 'center',
+  },
+  partnerBankLogo: {
+    width: 50,
+    height: 50,
+    resizeMode: 'contain',
+    marginBottom: 8,
+  },
+  bankLogoName: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 4,
+  },
+  bankLogoLimit: {
+    fontSize: 11,
+    color: COLORS.textSecondary,
+    marginBottom: 2,
+  },
+  bankLogoFee: {
+    fontSize: 11,
+    color: COLORS.primary,
+    fontWeight: '500',
+  },
+  benefitsContainer: {
+    marginTop: 16,
+    backgroundColor: COLORS.background,
+    borderRadius: 8,
+    padding: 12,
+  },
+  benefitItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  benefitText: {
+    fontSize: 13,
+    color: COLORS.text,
+  },
+
+  // Installment Graphic
+  installmentGraphic: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     backgroundColor: COLORS.background,
     borderRadius: 8,
     padding: 12,
+    marginBottom: 16,
   },
   installmentItem: {
     alignItems: 'center',
@@ -1356,12 +1408,18 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     color: COLORS.text,
   },
+  inputHint: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    marginTop: 8,
+  },
 
   // Toggle
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 20,
+    marginBottom: 20,
     padding: 12,
     backgroundColor: '#FEF2F2',
     borderRadius: 8,
